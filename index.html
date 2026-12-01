@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Protovision Games. Shall we play a game?">
+  <meta property="og:title" content="PROTOVISION GAMES">
+  <meta property="og:description" content="Protovision Games. Shall we play a game?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://protovisiongames.com">
   <title>PROTOVISION GAMES</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020308'/%3E%3Ctext x='6' y='24' font-family='monospace' font-size='24' fill='%239ec9ff'%3E%3E%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,9 +79,14 @@
       border-bottom: 1px solid rgba(158,201,255,0.5);
       text-shadow: 0 0 14px #3d8bff, 0 0 24px rgba(61,139,255,0.7), 0 0 4px #e6f1ff;
     }
-    .terminal a:hover {
+    .terminal a:hover,
+    .terminal a:focus-visible {
       color: #fff;
       text-shadow: 0 0 18px #6fa8ff, 0 0 30px rgba(111,168,255,0.8), 0 0 6px #fff;
+    }
+    .terminal a:focus-visible {
+      outline: 1px solid #9ec9ff;
+      outline-offset: 2px;
     }
 
     .cursor {
@@ -136,6 +149,13 @@
     @media (max-width: 600px) {
       body { font-size: 1.2rem; padding: 1.5rem; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::after,
+      .cursor { animation: none; }
+      #screen.flash { background: #1a2444; }
+      #white { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -161,6 +181,7 @@
       // --- Sound: synthesized WOPR printout blip (Web Audio, no assets) ---
       var AC  = window.AudioContext || window.webkitAudioContext;
       var ctx = null;
+      var lastBlip = 0;
 
       function audioOn() {
         if (!AC) return;
@@ -172,6 +193,8 @@
       function blip() {
         if (!ctx || ctx.state !== 'running') return;
         var t = ctx.currentTime;
+        if (t - lastBlip < 0.02) return;
+        lastBlip = t;
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = 'square';
@@ -233,6 +256,26 @@
         { text: 'BIG BANG SMUGGLERS', href: 'https://bigbangsmugglers.com' }
       ];
 
+      var promptEl = document.getElementById('prompt');
+      var screen   = document.getElementById('screen');
+      var board    = document.getElementById('board');
+      var white    = document.getElementById('white');
+
+      // Terminal mode: 'logon' | 'players' | 'move' | 'wait' | 'over' | 'again' | 'auto'
+      var mode           = 'logon';
+      var players        = 0;
+      var cells          = [];      // 9 cells: 'X', 'O' or ''
+      var turn           = 'X';
+      var cpuTimer       = null;    // pending computer move (1-player)
+      var typeTimer      = null;    // pending character/line timer
+      var gen            = 0;       // generation counter; stale callbacks check it
+      var lastTouchBoard = false;   // skip soft-keyboard refocus on touch board taps
+
+      function focusKbd() {
+        try { kbd.focus({ preventScroll: true }); }
+        catch (e) { kbd.focus(); }
+      }
+
       function scrollDown() {
         window.scrollTo(0, document.body.scrollHeight);
       }
@@ -240,6 +283,7 @@
       // Type one line (string or {text, href}) into #out, char by char.
       function typeLine(item, done, ms) {
         ms = ms || CHAR_MS;
+        var g = gen;
         var text = typeof item === 'string' ? item : item.text;
         var row  = document.createElement('div');
         var target = row;
@@ -247,42 +291,37 @@
           var a = document.createElement('a');
           a.href = item.href;
           a.target = '_blank';
-          a.rel = 'noopener';
+          a.rel = 'noopener noreferrer';
           row.appendChild(a);
           target = a;
         }
         out.appendChild(row);
-        if (!text) { row.innerHTML = '&nbsp;'; scrollDown(); return setTimeout(done, ms * 3); }
+        if (!text) {
+          row.innerHTML = '&nbsp;';
+          scrollDown();
+          typeTimer = setTimeout(function () { if (g === gen && done) done(); }, ms * 3);
+          return;
+        }
         var i = 0;
         (function tick() {
+          if (g !== gen) return;
           if (text[i] !== ' ') blip();
           target.textContent = text.slice(0, ++i);
           scrollDown();
-          if (i < text.length) setTimeout(tick, ms);
-          else setTimeout(done, ms);
+          if (i < text.length) typeTimer = setTimeout(tick, ms);
+          else typeTimer = setTimeout(function () { if (g === gen && done) done(); }, ms);
         })();
       }
 
       function typeLines(lines, done, ms) {
+        var g = gen;
         var i = 0;
         (function next() {
+          if (g !== gen) return;
           if (i >= lines.length) return done && done();
           typeLine(lines[i++], next, ms);
         })();
       }
-
-      var promptEl = document.getElementById('prompt');
-      var screen   = document.getElementById('screen');
-      var board    = document.getElementById('board');
-      var white    = document.getElementById('white');
-
-      // Terminal mode: 'logon' | 'players' | 'move' | 'again' | 'auto'
-      var mode    = 'logon';
-      var players = 0;
-      var cells   = [];      // 9 cells: 'X', 'O' or ''
-      var turn    = 'X';
-      var cpuTimer = null;   // pending computer move (1-player)
-      var gen      = 0;      // game generation; stale callbacks check it
 
       function setPrompt(text) { promptEl.textContent = text; }
 
@@ -352,28 +391,35 @@
       }
 
       // Perfect play for 0-player: every game is a stalemate, as in the film.
-      function score(b, player, me) {
+      var scoreCache = {};
+      function score(b, player) {
         var w = winner(b);
-        if (w === me) return 1;
         if (w === 'DRAW') return 0;
-        if (w) return -1;
+        if (w) return w === player ? 1 : -1;
+        var key = b.join(',') + player;
+        if (key in scoreCache) return scoreCache[key];
         var next = player === 'X' ? 'O' : 'X';
-        var best = player === me ? -2 : 2, e = empties(b);
-        for (var i = 0; i < e.length; i++) {
-          b[e[i]] = player;
-          var s = score(b, next, me);
-          b[e[i]] = '';
-          if (player === me ? s > best : s < best) best = s;
+        var best = -2;
+        for (var i = 0; i < 9; i++) {
+          if (b[i]) continue;
+          b[i] = player;
+          var s = -score(b, next);
+          b[i] = '';
+          if (s > best) best = s;
+          if (best === 1) break;
         }
+        scoreCache[key] = best;
         return best;
       }
 
       function perfectMove(b, me) {
-        var e = empties(b), best = -2, moves = [];
+        var e = empties(b);
+        if (e.length === 9) return pick(e);
+        var best = -2, moves = [];
         var next = me === 'X' ? 'O' : 'X';
         for (var i = 0; i < e.length; i++) {
           b[e[i]] = me;
-          var s = score(b, next, me);
+          var s = -score(b, next);
           b[e[i]] = '';
           if (s > best) { best = s; moves = [e[i]]; }
           else if (s === best) moves.push(e[i]);
@@ -401,18 +447,18 @@
         clearCells();
         var g = ++gen;
         if (players === 0) return autoPlay();
-        mode = 'move';
+        mode = 'wait';
         showBoard(true);
         drawBoard();
         busy = true; line.style.display = 'none';
         typeLines(['SQUARES ARE NUMBERED 1-9, LEFT TO RIGHT, TOP TO BOTTOM.', 'TYPE A NUMBER OR CLICK A SQUARE. ESC TO QUIT.', ''], function () { if (g === gen) movePrompt(); });
       }
 
-      function movePrompt() {
+      function movePrompt(noFocus) {
         mode = 'move';
         setPrompt(players === 2 ? turn + ' MOVE: ' : 'YOUR MOVE: ');
         drawBoard();
-        showPrompt();
+        showPrompt(noFocus);
       }
 
       function place(i) {
@@ -422,8 +468,8 @@
         drawBoard();
       }
 
-      function humanMove(i) {
-        if (mode !== 'move' || cells[i]) return;
+      function humanMove(i, fromTouch) {
+        if (busy || mode !== 'move' || cells[i]) return;
         echo(String(i + 1));
         place(i);
         if (finishIfOver()) return;
@@ -435,10 +481,10 @@
             cpuTimer = null;
             if (g !== gen) return;
             place(easyMove(cells, 'O'));
-            if (!finishIfOver()) movePrompt();
+            if (!finishIfOver()) movePrompt(fromTouch);
           }, 500 + Math.random() * 400);
         } else {
-          movePrompt();
+          movePrompt(fromTouch);
         }
       }
 
@@ -460,13 +506,16 @@
       }
 
       function onAgain(k) {
-        if (k === 'Y') { echo('Y'); onPlayers(String(players)); }
-        else if (k === 'N') { echo('N'); backToLogon(); }
+        if (k === 'Y') onPlayers(String(players));
+        else if (k === 'N') backToLogon();
       }
 
       function backToLogon() {
         gen++;
         if (cpuTimer) { clearTimeout(cpuTimer); cpuTimer = null; }
+        if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+        white.style.transition = '';
+        white.style.opacity = '0';
         showBoard(false);
         out.innerHTML = '';
         clearCells();
@@ -516,8 +565,11 @@
         mode = 'auto';
         busy = true;
         line.style.display = 'none';
+        white.style.transition = '';
+        white.style.opacity = '0';
         showBoard(true);
-        var MAX_GAMES = 16;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var MAX_GAMES = reduced ? 6 : 16;
         var game = 0, delay = 380;
 
         function playGame() {
@@ -538,17 +590,27 @@
 
         function gameOver() {
           game++;
-          screen.classList.add('flash');
-          setTimeout(function () { screen.classList.remove('flash'); }, Math.max(40, delay * 0.6));
+          if (!reduced) {
+            screen.classList.add('flash');
+            setTimeout(function () { screen.classList.remove('flash'); }, Math.max(40, delay * 0.6));
+          }
           if (game >= MAX_GAMES) return setTimeout(whiteout, 120);
-          delay = Math.max(14, delay * 0.78);
+          delay = Math.max(reduced ? 120 : 14, delay * 0.78);
           // The screen starts to bleach as the loop runs away
-          var bleed = game - (MAX_GAMES - 6);
-          if (bleed > 0) white.style.opacity = (bleed / 6) * 0.45;
+          if (!reduced) {
+            var bleed = game - (MAX_GAMES - 6);
+            if (bleed > 0) white.style.opacity = (bleed / 6) * 0.45;
+          }
           setTimeout(playGame, Math.max(60, delay * 2.5));
         }
 
         function whiteout() {
+          if (reduced) {
+            showBoard(false);
+            out.innerHTML = '';
+            setTimeout(afterWhite, 800);
+            return;
+          }
           whiteoutTone();
           white.style.transition = 'opacity 1.4s ease-in';
           white.style.opacity = '1';
@@ -629,13 +691,13 @@
         });
       }
 
-      function showPrompt() {
+      function showPrompt(noFocus) {
         busy = false;
         kbd.value = '';
         typed.textContent = '';
         line.style.display = '';
         scrollDown();
-        kbd.focus();
+        if (!noFocus) focusKbd();
       }
 
       function onEnter(val) {
@@ -652,7 +714,9 @@
 
       board.addEventListener('click', function (e) {
         var c = e.target.closest('.cell');
-        if (c) humanMove(+c.getAttribute('data-i'));
+        var fromTouch = lastTouchBoard;
+        lastTouchBoard = false;
+        if (c) humanMove(+c.getAttribute('data-i'), fromTouch);
       });
 
       kbd.addEventListener('input', function () {
@@ -667,9 +731,15 @@
         typed.textContent = kbd.value.toUpperCase();
       });
 
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && (mode === 'players' || mode === 'move' || mode === 'wait' || mode === 'over' || mode === 'again')) {
+          e.preventDefault();
+          backToLogon();
+        }
+      });
+
       kbd.addEventListener('keydown', function (e) {
         audioOn();
-        if (e.key === 'Escape' && (mode === 'move' || mode === 'wait' || mode === 'again')) { e.preventDefault(); backToLogon(); return; }
         if (busy) return;
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -683,10 +753,15 @@
       document.addEventListener('pointerdown', function (e) {
         audioOn();
         if (e.target.closest('a')) return;
-        setTimeout(function () { kbd.focus(); }, 0);
+        if (mode === 'move' && e.pointerType === 'touch' && e.target.closest('#screen')) {
+          lastTouchBoard = true;
+          return;
+        }
+        lastTouchBoard = false;
+        setTimeout(focusKbd, 0);
       });
 
-      kbd.focus();
+      focusKbd();
     })();
   </script>
 </body>

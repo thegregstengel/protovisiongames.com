@@ -23,10 +23,12 @@ Big Bang Smugglers as the only real, clickable entry.
 # Repo structure
 
 ```
-index.html     # The entire site (HTML + CSS + JS)
-CNAME          # GitHub Pages custom domain (protovisiongames.com)
-.nojekyll      # Disables Jekyll processing on GitHub Pages
-README.md      # Minimal (just the repo name)
+index.html      # The entire site (HTML + CSS + JS)
+CNAME           # GitHub Pages custom domain (protovisiongames.com)
+.nojekyll       # Disables Jekyll processing on GitHub Pages
+README.md       # Visitor-facing studio introduction
+INITIAL_SPEC.md # Product and technical design document
+CLAUDE.md       # Project conventions and gotchas
 ```
 
 ---
@@ -75,13 +77,17 @@ configured via `CNAME` file.
     stalemate, faster each game, screen bleaches to white, then it cycles
     the war scenarios (WINNER: NONE) and ends on "A STRANGE GAME..." before
     returning to LOGON. Nothing is interruptible during this run.
-  - ESC quits a 1/2-player game back to LOGON. Y/N after a game is a single
-    keypress, as is a move; NUMBER OF PLAYERS needs Enter.
+  - ESC quits `NUMBER OF PLAYERS` or a 1/2-player game back to LOGON. Y/N
+    after a game is a single keypress, as is a move; NUMBER OF PLAYERS needs
+    Enter.
 - The board is an inline SVG drawn by `drawBoard()` (thick periwinkle
   strokes on black in a white frame, like the WOPR big board). The white-out
   is the fixed `#white` overlay.
 - Input comes from an off-screen `<input>` so the mobile keyboard opens;
-  any tap on the page refocuses it.
+  tapping the page refocuses it without scrolling (touch taps on the board
+  during a move skip refocusing so the soft keyboard stays out of the way).
+- Animations and the 0-player white-out strobe respect
+  `prefers-reduced-motion: reduce`.
 - Sound is synthesized with the Web Audio API (per-character printout blip,
   carrier-drop noise on disconnect). No audio files; the film's actual audio
   is not shipped. Audio unlocks on the first keypress or tap per browser

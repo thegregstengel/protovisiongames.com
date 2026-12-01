@@ -1,122 +1,150 @@
 # PROTOVISION GAMES
 
-## Product & Technical Design Document
+## Product and technical design document
 
-### Version 1.0 (retrofit)
+### Version 2.0
 
-> **Note on this document.** This spec was written *after* the site shipped, to
-> bring `protovisiongames.com` in line with the sibling Protovision projects
-> (`jackslevel.com`, `brookesplate.com`) that each carry an `INITIAL_SPEC.md`.
-> It documents what exists and the philosophy that governs it. This is a
-> single static HTML file by design — most sections of the standard 22-section
-> template do not apply, and where that is the case the section says so plainly
-> rather than inventing scope. **The guiding rule is: keep it simple.**
+> **Note on this document.** Version 1.0 was written as a retrofit after the
+> initial static green-phosphor site shipped, to align `protovisiongames.com`
+> with sibling Protovision projects (`jackslevel.com`, `brookesplate.com`).
+> Version 2.0 updates this specification to match the live interactive WOPR
+> terminal implementation. This remains a single static HTML file by design:
+> most sections of the standard 22-section template do not apply, and those
+> sections say so plainly rather than inventing scope. **The guiding rule is:
+> keep it simple.**
 
 ---
 
-# 1. Product Overview
+# 1. Product overview
 
 **PROTOVISION GAMES** is the studio landing page for Protovision Games. It is a
-single static HTML file presenting a retro CRT-terminal "game list" inspired by
-the WOPR terminal from the 1983 film *WarGames*.
+single static HTML file presenting an interactive retro CRT terminal inspired
+by David Lightman's WOPR logon in the 1983 film *WarGames*.
 
-The list reproduces the film's game menu (FALKEN'S MAZE → GLOBAL THERMONUCLEAR
-WAR) as decorative, non-clickable entries. The one real, live entry is
-**BIG BANG SMUGGLERS**, which links out to `bigbangsmugglers.com` — the studio's
-shipped game. New studio titles are added to the list as they go live.
+Visitors land on a bare `LOGON:` prompt in glowing blue phosphor. Recognized
+film commands (`HELP LOGON`, `HELP GAMES`, `LIST GAMES`, `JOSHUA`) print the
+film's responses character by character with synthesized Web Audio teletype
+blips. The game menu reproduces the film's titles (FALKEN'S MAZE through GLOBAL
+THERMONUCLEAR WAR) as decorative entries, with **BIG BANG SMUGGLERS** as the
+one real link pointing to `bigbangsmugglers.com`. A hidden `TIC-TAC-TOE` command
+unlocks a playable SVG board with 0, 1, and 2 player modes.
 
-The page is intentionally a curiosity and a calling card, not an app. It loads
-instantly, has zero dependencies beyond one webfont, and is meant to be
-maintenance-free.
-
----
-
-# 2. Users and Personas
-
-There is one persona and it is informal.
-
-### Visitor / Curious Passer-by
-Someone who heard about Protovision Games, saw a link, or is poking at the
-domain. They should immediately get the joke (WarGames), recognize it as a
-games studio, and find the one working link to the studio's live game.
-
-There are no accounts, no roles, no admins, no logged-in state. The site does
-not know or care who the visitor is.
+The page is intentionally a curiosity and a calling card, not a web
+application. It loads immediately, has zero runtime dependencies beyond one
+webfont, and requires virtually no maintenance.
 
 ---
 
-# 3. Problems and Goals
+# 2. Users and personas
+
+There is one informal persona.
+
+### Visitor / curious passer-by
+Someone who heard about Protovision Games, followed a link, or is exploring the
+domain. Visitors who recognize *WarGames* get the joke immediately and can
+discover the game list, the link to the studio's live game, and the hidden
+Tic-Tac-Toe sequence.
+
+There are no accounts, roles, admins, or logged-in states. The site stores no
+user data.
+
+---
+
+# 3. Problems and goals
 
 ## Problem
-Protovision needs a public face at its apex domain that (a) signals "games
-studio," (b) has personality, and (c) points to the studio's live products —
-without becoming a thing that needs ongoing engineering.
+Protovision needs a public face at its apex domain that signals a games studio,
+expresses studio personality, and links to live products without requiring
+ongoing engineering.
 
 ## Goals
 - Establish the studio's presence at `protovisiongames.com`.
-- Express the brand: retro, playful, WarGames-literate, hacker-adjacent.
-- Surface live games as one-line links.
-- Cost effectively nothing to run and nothing to maintain.
+- Express the brand: retro, playful, *WarGames*-literate, understated.
+- Surface live studio games as links in the WOPR game menu.
+- Cost effectively nothing to run and maintain.
 
-## Non-Goals
-- Not a marketing site, not a blog, not a store, not a portfolio CMS.
-- No analytics funnel, no lead capture, no SEO program.
-- No per-game detail pages — games link out to their own sites.
+## Non-goals
+- Not a marketing site, blog, store, or portfolio CMS.
+- No analytics funnel, lead capture, or SEO program.
+- No per-game detail pages; games link out to their own sites.
 
 ---
 
-# 4. MVP Scope
+# 4. Scope
 
-The site *is* the MVP and is considered complete.
+The site is complete in its current single-file form.
 
 ## Included
 - One CRT-terminal landing page (`index.html`).
-- Decorative WarGames game list.
-- One (or more, as they ship) live links to studio games.
-- CRT visual treatment (scanlines, vignette flicker, blinking cursor, phosphor glow).
-- Mobile responsive breakpoint.
+- Interactive `LOGON:` prompt with verbatim *WarGames* responses and disconnect
+  reset on unrecognized input.
+- Decorative *WarGames* game list plus live studio game links.
+- Hidden `TIC-TAC-TOE` game (0, 1, and 2 players) rendered on an inline SVG
+  board, including the uninterruptible 0-player stalemate climax.
+- Synthesized Web Audio feedback (teletype printout blips, carrier-drop noise,
+  and white-out tone) with zero audio asset files.
+- CRT visual treatment (scanlines, vignette flicker, blinking cursor, blue
+  phosphor glow) and `prefers-reduced-motion` support.
+- Responsive layout with a 600px mobile breakpoint and off-screen input for
+  touch keyboards.
 
-## Excluded (deliberately, possibly forever)
-- JavaScript of any kind.
-- A build step / toolchain / framework.
-- Multiple pages or routing.
-- Backend, database, auth, forms, APIs.
-- Content management — edits are made by hand in the HTML.
-
----
-
-# 5. Feature Set
-
-- **Game list.** An unordered list styled as a terminal menu. Each item is
-  prefixed with a `>` glyph. Decorative items are dim green; live items are
-  bright green, glow on hover, and wrap an `<a>` that opens in a new tab.
-- **Prompt + cursor.** A bare `>` prompt followed by a blinking block cursor,
-  evoking a terminal awaiting input.
-- **CRT effects (pure CSS).** Scanline overlay, radial vignette with a slow
-  flicker animation, phosphor text-shadow glow.
-- **Responsive.** Single breakpoint at 600px reduces font size and padding.
-
-Adding a newly-shipped game = add one `<li class="available">` with an anchor.
-That is the entire content-management story.
+## Excluded (deliberately)
+- A build step, toolchain, bundler, or framework.
+- External JavaScript libraries or audio/image asset files.
+- Multiple pages or client-side routing.
+- Backend services, databases, auth, forms, or APIs.
+- Content management; edits are made directly in `index.html`.
 
 ---
 
-# 6. User Flows
+# 5. Feature set
 
-There is one flow:
+- **Interactive `LOGON:` prompt.** Starts in the upper-left corner with a
+  blinking block cursor. Recognizes `HELP LOGON`, `HELP GAMES`, `LIST GAMES`,
+  `JOSHUA`, and `TIC-TAC-TOE` (case-insensitive; also `TIC TAC TOE` and
+  `TICTACTOE`). Any other input prints `IDENTIFICATION NOT RECOGNIZED BY SYSTEM`
+  and `--CONNECTION TERMINATED--`, plays a synthesized carrier drop, blanks the
+  screen, and resets to `LOGON:`.
+- **Game list.** Printed by `LIST GAMES` and `JOSHUA`. Decorative entries render
+  as plain text; live games render as bright underlined `<a>` links opening in a
+  new tab with `rel="noopener noreferrer"`.
+- **Hidden Tic-Tac-Toe.** Prompts `NUMBER OF PLAYERS:`:
+  - `2`: X and O alternate by typing 1-9 or clicking/tapping squares.
+  - `1`: Human plays X against Joshua (heuristic opponent: win, block, center,
+    corner, fallback).
+  - `0`: Joshua plays itself with memoized optimal minimax, forcing stalemates
+    at accelerating speed until the screen bleaches white, cycles through the
+    film's war scenarios (`WINNER: NONE`), prints "A STRANGE GAME...", and
+    returns to `LOGON:`. Uninterruptible during execution.
+  - `ESC` exits `NUMBER OF PLAYERS` or any 1/2-player game back to `LOGON:`.
+- **CRT effects (inline CSS).** Scanline overlay, radial vignette with subtle
+  flicker, blue phosphor text-shadow glow, and reduced-motion fallbacks.
+- **Responsive input.** Single breakpoint at 600px adjusts font size and
+  padding. An off-screen `<input>` opens mobile keyboards without scrolling the
+  viewport, and stays dismissed when tapping board squares on touch devices.
 
-1. Visitor opens `protovisiongames.com`.
-2. Reads the terminal game list; gets the WarGames reference.
-3. Clicks the one bright/live entry (e.g. BIG BANG SMUGGLERS).
-4. Lands on that game's site in a new tab.
+Adding a newly shipped game means adding one `{ text, href }` object to the
+`GAMES` array in `index.html`.
 
 ---
 
-# 7. Data Model
+# 6. User flows
 
-None. There is no data layer. "Content" is the hardcoded HTML game list. If a
-data model is ever wanted, that is a signal the project has outgrown its
-premise — reconsider before adding one.
+1. Visitor opens `protovisiongames.com` and sees a bare `LOGON:` prompt.
+2. Visitor types a recognized command (`JOSHUA` or `LIST GAMES`) and sees the
+   terminal type out the game list.
+3. Visitor selects a live link (currently **BIG BANG SMUGGLERS**) to open the
+   game's site in a new tab.
+4. Curious visitors who know the film can type `TIC-TAC-TOE` to play or trigger
+   the 0-player sequence.
+
+---
+
+# 7. Data model
+
+None. There is no data layer. Game titles and scenario strings live as inline
+arrays in `index.html`. If a data model is ever needed, reconsider whether the
+project has outgrown its premise.
 
 ---
 
@@ -128,77 +156,78 @@ graph LR
     LIVE -->|outbound link| BBS["bigbangsmugglers.com"]
 ```
 
-Push to `main` → GitHub Pages serves the static file at the custom domain. There
-are no other moving parts.
+Push to `main` and GitHub Pages serves the static file at the custom domain.
+There are no other moving parts.
 
 ---
 
-# 9. Tech Stack
+# 9. Tech stack
 
-| Layer      | Technology           | Notes                                  |
-| ---------- | -------------------- | -------------------------------------- |
-| Markup     | HTML5                | One file                               |
-| Styling    | CSS3 (inline `<style>`) | CRT effects, animations, responsive |
-| Font       | VT323 (Google Fonts) | Terminal / CRT typeface                |
-| Scripting  | None                 | Zero JS                                |
-| Framework  | None                 | Zero dependencies                      |
-| Build      | None                 | No toolchain                           |
-| Hosting    | GitHub Pages         | Custom domain via `CNAME`              |
-| CI/CD      | Push to `main` → live | No pipeline                           |
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| Markup | HTML5 | Single file (`index.html`) |
+| Styling | CSS3 (inline `<style>`) | CRT effects, animations, responsive |
+| Scripting | Vanilla JS (inline `<script>`) | Terminal state machine, Web Audio, SVG board |
+| Font | VT323 (Google Fonts) | Terminal typeface |
+| Framework | None | Zero dependencies |
+| Build | None | No toolchain |
+| Hosting | GitHub Pages | Custom domain via `CNAME` |
+| CI/CD | Push to `main` | No pipeline |
 
-**Color:** green phosphor only — `#00ff41` (bright), `#00cc34`/`#80ffaa`
-(text), `#007a1f` (dim) on black. Do not introduce other colors.
+**Color palette:** Blue phosphor (`#9ec9ff` text with `#3d8bff` bloom, `#e6f1ff`
+links) on near-black (`#020308`). Not green phosphor and not a navy background.
 
 ---
 
-# 10. API Requirements
+# 10. API requirements
 
 None. The site neither exposes nor consumes any API.
 
 ---
 
-# 11. Security and Permissions
+# 11. Security and permissions
 
-Minimal by construction — there is no server, no input, no state, nothing to
+Minimal by construction: there is no server, no persistence, and nothing to
 authenticate or authorize.
 
-- All outbound links use `target="_blank"` with `rel="noopener"`.
-- No JS means no XSS surface and no third-party script supply chain (beyond the
-  Google Fonts stylesheet).
+- All outbound links use `target="_blank"` with `rel="noopener noreferrer"`.
+- User input is rendered exclusively via `textContent` (never inserted as HTML),
+  preventing XSS.
+- Zero third-party scripts (only the Google Fonts stylesheet).
 - HTTPS is provided by GitHub Pages.
 
 ---
 
-# 12. UI/UX Direction
+# 12. UI/UX direction
 
 ## Philosophy
-Evoke a 1983 mainframe terminal. The whole page should read as a CRT awaiting a
-command. Restraint is the aesthetic — emptiness and glow do the work.
+Evoke a 1983 mainframe terminal. Restraint is the aesthetic: emptiness, timing,
+and phosphor glow do the work.
 
 ## Characteristics
-- Centered terminal column, max ~520px.
-- Green-on-black phosphor with text-shadow glow.
-- Scanlines + vignette flicker for CRT authenticity.
-- Blinking block cursor at a bare `>` prompt.
-- No chrome, no nav, no footer, no headings — just the list and the prompt.
+- Upper-left terminal column (`max-width: 640px`), not centered.
+- Glowing light-blue phosphor on near-black with scanlines and radial vignette.
+- Blinking block cursor at a bare `LOGON:` prompt.
+- No chrome, navigation, footer, or headings.
+- Inline SVG Tic-Tac-Toe board styled like the WOPR big board (thick periwinkle
+  strokes on black inside a white border).
 
 ---
 
-# 13. Theme and Branding
+# 13. Theme and branding
 
-- **Reference:** WOPR / *WarGames* (1983). The game list is the film's menu.
-- **Tone:** playful, retro, hacker-literate, understated.
-- **Personality:** the studio is in on the joke; knows its roots; doesn't
-  over-explain.
-- **Naming convention:** Protovision hosts/services carry WarGames names
+- **Reference:** WOPR / *WarGames* (1983).
+- **Tone:** Playful, retro, hacker-literate, understated.
+- **Personality:** The studio is in on the joke and does not over-explain.
+- **Naming convention:** Protovision hosts and services carry *WarGames* names
   (WOPR, Joshua, Crystal Palace). This site is the public expression of that
-  in-house theme.
+  theme.
 
 ---
 
-# 14. Admin and Moderation
+# 14. Admin and moderation
 
-Not applicable. No users, no content submission, no moderation surface.
+Not applicable. No users, no content submission, and no moderation surface.
 
 ---
 
@@ -210,17 +239,15 @@ Not applicable. The site sends nothing.
 
 # 16. Analytics
 
-None currently, by choice. If basic traffic insight is ever wanted, a
-privacy-friendly, cookieless, no-JS-or-single-snippet option (e.g. Plausible)
-could be added — but only if there is a real question to answer. Default is no
-analytics.
+None, by choice. If basic traffic insight is ever needed, add a privacy-friendly
+cookieless option only when there is a specific question to answer. Default is
+no analytics.
 
 ---
 
 # 17. Monetization
 
-None. This is a studio calling card, not a revenue surface. Revenue lives in the
-games it links to.
+None. This is a studio calling card; revenue lives in the games it links to.
 
 ---
 
@@ -229,61 +256,56 @@ games it links to.
 - **Outbound links** to studio game sites (currently `bigbangsmugglers.com`).
 - **Google Fonts** for the VT323 webfont.
 
-No other integrations, and none planned.
+No other integrations exist or are planned.
 
 ---
 
-# 19. Deployment and Operations
+# 19. Deployment and operations
 
 - **Hosting:** GitHub Pages, custom domain `protovisiongames.com` via `CNAME`.
-- **Deploy:** `git push origin main` — served immediately. No build, no preview,
-  no staging.
-- **Branching:** changes go straight to `main`. (Branch if you want a sanity
-  check, but the site is small enough to verify by eye.)
+- **Deploy:** `git push origin main` serves immediately. No build, preview, or
+  staging environment.
+- **Branching:** Changes go directly to `main`.
 - **`.nojekyll`** disables Jekyll processing on GitHub Pages.
-- **Operational burden:** effectively zero. No secrets, no env, no rotation, no
-  uptime concerns beyond GitHub Pages itself.
+- **Operational burden:** Effectively zero. No secrets, environment variables,
+  or runtime infrastructure beyond GitHub Pages.
 
 ---
 
-# 20. Testing Plan
+# 20. Testing plan
 
-Manual, by eye. Open the file in a browser; confirm the list renders, the live
-link works, the cursor blinks, and the mobile breakpoint looks right. No
-automated test suite — the surface is too small to justify one.
+Manual browser verification: open `index.html`, confirm `LOGON:` commands,
+carrier-drop reset, the live outbound link, Tic-Tac-Toe (0, 1, and 2 players,
+plus `ESC` exits), sound synthesis, reduced-motion behavior, and the 600px
+mobile layout. No automated test suite is required for a single static file.
 
 ---
 
-# 21. Legal and Compliance
+# 21. Legal and compliance
 
-Minimal. No personal data is collected or processed, so privacy-law exposure is
-negligible. The WarGames game titles are used as an affectionate homage; they
-are descriptive list items, not a commercial product claim.
+Minimal. No personal data is collected or processed. The *WarGames* game titles
+and dialogue are used as an affectionate homage, not a commercial product claim.
 
 ---
 
 # 22. Roadmap
 
-The roadmap is mostly "do nothing on purpose."
-
 ## Steady state
-- Keep the site live and unchanged.
-- Add a live link when a new studio game ships (one `<li class="available">`).
+- Keep the site live and minimal.
+- Add a `{ text, href }` entry to `GAMES` when a new studio game ships.
 
 ## Allowed evolution (only if a real need appears)
 - Optional cookieless analytics snippet.
-- Minor copy/animation polish in keeping with the CRT aesthetic.
+- Small visual, audio, or accessibility polish within the single-file budget.
 
 ## Explicitly off the table (unless the project's premise changes)
-- JavaScript, a build step, a framework, multiple pages, a backend, a CMS.
-  Any of these is a sign the site is becoming something it was never meant to
-  be — stop and reconsider first.
+- Frameworks, build steps, multiple pages, backends, or a CMS. Any of these
+  signals the site is outgrowing its original purpose.
 
 ---
 
-# Final Note
+# Final note
 
-The strongest version of `protovisiongames.com` is the simplest one: a single
-HTML file that loads instantly, gets the joke across, and points at the games
-that actually matter. Complexity is the enemy of this project. When in doubt,
-leave it alone.
+The strongest version of `protovisiongames.com` stays true to its constraint: a
+single HTML file that loads immediately, nails the reference, and points to the
+games that matter.
