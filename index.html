@@ -73,20 +73,20 @@
       text-transform: uppercase;
     }
 
-    .terminal a {
-      color: #e6f1ff;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(158,201,255,0.5);
-      text-shadow: 0 0 14px #3d8bff, 0 0 24px rgba(61,139,255,0.7), 0 0 4px #e6f1ff;
+    /* 1980s WOPR breakthrough flashes */
+    body.hack-flash {
+      background: #163266;
+      color: #eef6ff;
     }
-    .terminal a:hover,
-    .terminal a:focus-visible {
-      color: #fff;
-      text-shadow: 0 0 18px #6fa8ff, 0 0 30px rgba(111,168,255,0.8), 0 0 6px #fff;
+    body.hack-flash .terminal {
+      text-shadow: 0 0 14px #7ab8ff, 0 0 28px rgba(122,184,255,0.9), 0 0 4px #fff;
     }
-    .terminal a:focus-visible {
-      outline: 1px solid #9ec9ff;
-      outline-offset: 2px;
+    body.hack-invert {
+      background: #9ec9ff;
+      color: #020308;
+    }
+    body.hack-invert .terminal {
+      text-shadow: none;
     }
 
     .cursor {
@@ -153,6 +153,8 @@
     @media (prefers-reduced-motion: reduce) {
       body::after,
       .cursor { animation: none; }
+      body.hack-flash,
+      body.hack-invert { background: #020308; color: #9ec9ff; }
       #screen.flash { background: #1a2444; }
       #white { transition: none; }
     }
@@ -253,7 +255,7 @@
         '',
         'GLOBAL THERMONUCLEAR WAR',
         '',
-        { text: 'BIG BANG SMUGGLERS', href: 'https://bigbangsmugglers.com' }
+        'BIG BANG SMUGGLERS'
       ];
 
       var promptEl = document.getElementById('prompt');
@@ -261,7 +263,7 @@
       var board    = document.getElementById('board');
       var white    = document.getElementById('white');
 
-      // Terminal mode: 'logon' | 'players' | 'move' | 'wait' | 'over' | 'again' | 'auto'
+      // Terminal mode: 'logon' | 'players' | 'move' | 'wait' | 'over' | 'again' | 'auto' | 'launch'
       var mode           = 'logon';
       var players        = 0;
       var cells          = [];      // 9 cells: 'X', 'O' or ''
@@ -280,21 +282,11 @@
         window.scrollTo(0, document.body.scrollHeight);
       }
 
-      // Type one line (string or {text, href}) into #out, char by char.
-      function typeLine(item, done, ms) {
+      // Type one line into #out, char by char.
+      function typeLine(text, done, ms) {
         ms = ms || CHAR_MS;
         var g = gen;
-        var text = typeof item === 'string' ? item : item.text;
-        var row  = document.createElement('div');
-        var target = row;
-        if (typeof item !== 'string') {
-          var a = document.createElement('a');
-          a.href = item.href;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          row.appendChild(a);
-          target = a;
-        }
+        var row = document.createElement('div');
         out.appendChild(row);
         if (!text) {
           row.innerHTML = '&nbsp;';
@@ -306,7 +298,7 @@
         (function tick() {
           if (g !== gen) return;
           if (text[i] !== ' ') blip();
-          target.textContent = text.slice(0, ++i);
+          row.textContent = text.slice(0, ++i);
           scrollDown();
           if (i < text.length) typeTimer = setTimeout(tick, ms);
           else typeTimer = setTimeout(function () { if (g === gen && done) done(); }, ms);
@@ -514,6 +506,7 @@
         gen++;
         if (cpuTimer) { clearTimeout(cpuTimer); cpuTimer = null; }
         if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+        document.body.classList.remove('hack-flash', 'hack-invert');
         white.style.transition = '';
         white.style.opacity = '0';
         showBoard(false);
@@ -646,6 +639,119 @@
         playGame();
       }
 
+      // ---------- Big Bang Smugglers: WarGames breakthrough & redirect ----------
+      var BBS_URL = 'https://bigbangsmugglers.com';
+      var HACK_CHARS = '0123456789ABCDEF#$%&*+/:;<=>?@[]^_|~';
+      var HACK_PREFIXES = [
+        'PRT CON. 3.4.5.  SECTRAN 9.4.3.  PORT STAT: SD-345',
+        'SYS.LINK // WOPR-045  BAUD 1200  PARITY: EVEN',
+        'MEM DUMP 0x7F00..0x7FFF  CRC: 9A4E  [OK]',
+        '(311) 699-7305  CARRIER DETECT  2125 HZ',
+        'TRUNK 09 // NORAD SUBNET  AUTH: OVERRIDE',
+        'BUFFER FLUSH  11450 11009 11893 11972 53150',
+        'DECRYPTING VECTOR: BIG BANG SMUGGLERS',
+        'BUS 04  ADDR 0xC8F2  STACK POINTER LOCKED',
+        'MODEM SYNC // ECHO SUPPRESS  FRAME 0x4B'
+      ];
+
+      function hackBurst() {
+        if (!ctx || ctx.state !== 'running') return;
+        var t = ctx.currentTime;
+        for (var j = 0; j < 2; j++) {
+          var start = t + j * 0.025;
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(650 + Math.random() * 2150, start);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(0.06, start + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + 0.022);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.025);
+        }
+      }
+
+      function accessTone() {
+        if (!ctx || ctx.state !== 'running') return;
+        var t = ctx.currentTime;
+        var freqs = [880, 1320];
+        for (var j = 0; j < freqs.length; j++) {
+          var start = t + j * 0.09;
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freqs[j], start);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(0.07, start + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.13);
+        }
+      }
+
+      function hackLine() {
+        var r = Math.random();
+        if (r < 0.35) return pick(HACK_PREFIXES);
+        if (r < 0.65) {
+          var cols = [];
+          for (var c = 0; c < 6; c++) cols.push(String(10000 + Math.floor(Math.random() * 89999)));
+          return cols.join(' ');
+        }
+        var len = 34 + Math.floor(Math.random() * 18);
+        var s = '';
+        for (var i = 0; i < len; i++) {
+          s += (i > 0 && i % 9 === 0) ? ' ' : HACK_CHARS[Math.floor(Math.random() * HACK_CHARS.length)];
+        }
+        return s;
+      }
+
+      function launchBBS() {
+        mode = 'launch';
+        busy = true;
+        line.style.display = 'none';
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function finish() {
+          document.body.classList.remove('hack-flash', 'hack-invert');
+          out.innerHTML = '';
+          accessTone();
+          typeLines(['ACCESS GRANTED', '', 'CONNECTING TO BIG BANG SMUGGLERS...'], function () {
+            setTimeout(function () { window.location.href = BBS_URL; }, 650);
+          }, 16);
+        }
+
+        if (reduced) return finish();
+
+        var frame = 0, TOTAL_FRAMES = 22;
+        (function burst() {
+          out.innerHTML = '';
+          var count = 12 + Math.floor(Math.random() * 5);
+          for (var i = 0; i < count; i++) {
+            var row = document.createElement('div');
+            row.textContent = hackLine();
+            out.appendChild(row);
+          }
+          scrollDown();
+          hackBurst();
+
+          document.body.classList.remove('hack-flash', 'hack-invert');
+          if (frame === 6 || frame === 14 || frame === 20) {
+            document.body.classList.add('hack-invert');
+          } else if (frame % 2 === 1) {
+            document.body.classList.add('hack-flash');
+          }
+
+          frame++;
+          var stepMs = Math.max(45, 90 - frame * 2);
+          setTimeout(function () {
+            document.body.classList.remove('hack-flash', 'hack-invert');
+          }, Math.floor(stepMs * 0.55));
+
+          if (frame < TOTAL_FRAMES) setTimeout(burst, stepMs);
+          else setTimeout(finish, 120);
+        })();
+      }
+
       // ---------- LOGON command handling ----------
       function respond(cmd) {
         var key = cmd.replace(/\s+/g, ' ').trim().toUpperCase();
@@ -667,6 +773,9 @@
           lines = [''].concat(GAMES, ['']);
         } else if (key === 'JOSHUA') {
           lines = ['', 'GREETINGS PROFESSOR FALKEN.', '', 'SHALL WE PLAY A GAME?', ''].concat(GAMES, ['']);
+        } else if (key === 'BIG BANG SMUGGLERS' || key === 'BIGBANGSMUGGLERS') {
+          launchBBS();
+          return;
         } else if (key === 'TIC-TAC-TOE' || key === 'TIC TAC TOE' || key === 'TICTACTOE') {
           // Not on the menu. You just have to know.
           lines = [''];
@@ -752,13 +861,17 @@
       // Any tap or click puts focus back on the terminal
       document.addEventListener('pointerdown', function (e) {
         audioOn();
-        if (e.target.closest('a')) return;
         if (mode === 'move' && e.pointerType === 'touch' && e.target.closest('#screen')) {
           lastTouchBoard = true;
           return;
         }
         lastTouchBoard = false;
         setTimeout(focusKbd, 0);
+      });
+
+      // Reset cleanly if restored from bfcache after redirecting away
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted && mode === 'launch') backToLogon();
       });
 
       focusKbd();

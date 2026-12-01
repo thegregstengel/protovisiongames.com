@@ -25,9 +25,11 @@ Visitors land on a bare `LOGON:` prompt in glowing blue phosphor. Recognized
 film commands (`HELP LOGON`, `HELP GAMES`, `LIST GAMES`, `JOSHUA`) print the
 film's responses character by character with synthesized Web Audio teletype
 blips. The game menu reproduces the film's titles (FALKEN'S MAZE through GLOBAL
-THERMONUCLEAR WAR) as decorative entries, with **BIG BANG SMUGGLERS** as the
-one real link pointing to `bigbangsmugglers.com`. A hidden `TIC-TAC-TOE` command
-unlocks a playable SVG board with 0, 1, and 2 player modes.
+THERMONUCLEAR WAR) as decorative entries alongside **BIG BANG SMUGGLERS** as
+plain text. Typing `BIG BANG SMUGGLERS` triggers a 1980s *WarGames*-style
+flashing mainframe character burst and forwards the browser to
+`bigbangsmugglers.com`. A hidden `TIC-TAC-TOE` command unlocks a playable SVG
+board with 0, 1, and 2 player modes.
 
 The page is intentionally a curiosity and a calling card, not a web
 application. It loads immediately, has zero runtime dependencies beyond one
@@ -101,13 +103,17 @@ The site is complete in its current single-file form.
 
 - **Interactive `LOGON:` prompt.** Starts in the upper-left corner with a
   blinking block cursor. Recognizes `HELP LOGON`, `HELP GAMES`, `LIST GAMES`,
-  `JOSHUA`, and `TIC-TAC-TOE` (case-insensitive; also `TIC TAC TOE` and
-  `TICTACTOE`). Any other input prints `IDENTIFICATION NOT RECOGNIZED BY SYSTEM`
-  and `--CONNECTION TERMINATED--`, plays a synthesized carrier drop, blanks the
-  screen, and resets to `LOGON:`.
-- **Game list.** Printed by `LIST GAMES` and `JOSHUA`. Decorative entries render
-  as plain text; live games render as bright underlined `<a>` links opening in a
-  new tab with `rel="noopener noreferrer"`.
+  `JOSHUA`, `BIG BANG SMUGGLERS` (or `BIGBANGSMUGGLERS`), and `TIC-TAC-TOE`
+  (case-insensitive; also `TIC TAC TOE` and `TICTACTOE`). Any other input prints
+  `IDENTIFICATION NOT RECOGNIZED BY SYSTEM` and `--CONNECTION TERMINATED--`,
+  plays a synthesized carrier drop, blanks the screen, and resets to `LOGON:`.
+- **Game list and game launch.** Printed by `LIST GAMES` and `JOSHUA` as plain
+  text with no clickable links. Typing `BIG BANG SMUGGLERS` triggers a flashing
+  1980s mainframe hacking burst (`launchBBS()`) with synthesized computer chirps
+  and CRT phosphor flashes, then prints `ACCESS GRANTED` and forwards the
+  browser to `https://bigbangsmugglers.com`. Under `prefers-reduced-motion:
+  reduce`, the rapid flashes are skipped and the page transitions calmly to
+  `ACCESS GRANTED` before redirecting.
 - **Hidden Tic-Tac-Toe.** Prompts `NUMBER OF PLAYERS:`:
   - `2`: X and O alternate by typing 1-9 or clicking/tapping squares.
   - `1`: Human plays X against Joshua (heuristic opponent: win, block, center,
@@ -123,8 +129,8 @@ The site is complete in its current single-file form.
   padding. An off-screen `<input>` opens mobile keyboards without scrolling the
   viewport, and stays dismissed when tapping board squares on touch devices.
 
-Adding a newly shipped game means adding one `{ text, href }` object to the
-`GAMES` array in `index.html`.
+Adding a newly shipped game means adding its title to the `GAMES` array and a
+matching command branch in `respond()` in `index.html`.
 
 ---
 
@@ -133,8 +139,8 @@ Adding a newly shipped game means adding one `{ text, href }` object to the
 1. Visitor opens `protovisiongames.com` and sees a bare `LOGON:` prompt.
 2. Visitor types a recognized command (`JOSHUA` or `LIST GAMES`) and sees the
    terminal type out the game list.
-3. Visitor selects a live link (currently **BIG BANG SMUGGLERS**) to open the
-   game's site in a new tab.
+3. Visitor types `BIG BANG SMUGGLERS`, watches the 1980s WOPR breakthrough flash
+   sequence, and is forwarded to `https://bigbangsmugglers.com`.
 4. Curious visitors who know the film can type `TIC-TAC-TOE` to play or trigger
    the 0-player sequence.
 
@@ -190,7 +196,8 @@ None. The site neither exposes nor consumes any API.
 Minimal by construction: there is no server, no persistence, and nothing to
 authenticate or authorize.
 
-- All outbound links use `target="_blank"` with `rel="noopener noreferrer"`.
+- Navigation to studio games uses explicit hardcoded URLs (currently
+  `https://bigbangsmugglers.com`).
 - User input is rendered exclusively via `textContent` (never inserted as HTML),
   preventing XSS.
 - Zero third-party scripts (only the Google Fonts stylesheet).
@@ -292,7 +299,8 @@ and dialogue are used as an affectionate homage, not a commercial product claim.
 
 ## Steady state
 - Keep the site live and minimal.
-- Add a `{ text, href }` entry to `GAMES` when a new studio game ships.
+- Add the title to `GAMES` and a matching launch command in `respond()` when a
+  new studio game ships.
 
 ## Allowed evolution (only if a real need appears)
 - Optional cookieless analytics snippet.

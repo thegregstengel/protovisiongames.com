@@ -5,7 +5,8 @@ by WarGames. Recreates Lightman's WOPR logon: a bare `LOGON:` prompt that
 answers HELP LOGON, HELP GAMES, LIST GAMES and JOSHUA exactly as the film
 does. Anything else gets "IDENTIFICATION NOT RECOGNIZED BY SYSTEM /
 --CONNECTION TERMINATED--" and the screen resets. The game list contains
-Big Bang Smugglers as the only real, clickable entry.
+Big Bang Smugglers as plain text; typing `BIG BANG SMUGGLERS` triggers a
+1980s WOPR breakthrough flash sequence and forwards to bigbangsmugglers.com.
 
 ---
 
@@ -64,11 +65,13 @@ configured via `CNAME` file.
 # Gotchas
 
 - The entire site is one HTML file. Do not add a build step.
-- Only Big Bang Smugglers is a real link (points to bigbangsmugglers.com).
-  All other game titles are decorative.
+- Big Bang Smugglers is rendered as plain text in the game list (no link).
+  Typing `BIG BANG SMUGGLERS` (or `BIGBANGSMUGGLERS`) plays a WarGames-style
+  flashing 1980s mainframe character burst and redirects to
+  bigbangsmugglers.com. All other game titles are decorative.
 - Recognized commands (case-insensitive): HELP LOGON, HELP GAMES,
-  LIST GAMES, JOSHUA, TIC-TAC-TOE. Add new ones in the `respond()` function.
-  Keep the film's wording verbatim.
+  LIST GAMES, JOSHUA, BIG BANG SMUGGLERS, TIC-TAC-TOE. Add new ones in the
+  `respond()` function. Keep the film's wording verbatim.
 - TIC-TAC-TOE (also TIC TAC TOE / TICTACTOE) is deliberately NOT in the
   game list. You just have to know to type it. It asks NUMBER OF PLAYERS:
   - 2: X and O alternate. Type a square number (1-9) or click a square.
